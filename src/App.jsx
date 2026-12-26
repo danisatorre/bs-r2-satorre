@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
 
 const TAREAS_EJEMPLO = [
@@ -7,6 +9,12 @@ const TAREAS_EJEMPLO = [
 ]
 
 export default function App() {
+  const [tareas, setTareas] = useState(TAREAS_EJEMPLO)
+
+  function anadirTarea(datos) {
+    const nueva = { ...datos, id: crypto.randomUUID(), completada: false }
+    setTareas([...tareas, nueva])
+  }
 
   return (
     <>
@@ -17,7 +25,14 @@ export default function App() {
       </header>
 
       <main className="container pb-5">
-        <TaskList tareas={TAREAS_EJEMPLO} />
+        <div className="row g-4">
+          <section className="col-12 col-lg-4">
+            <TaskForm onGuardar={anadirTarea} />
+          </section>
+          <section className="col-12 col-lg-8">
+            <TaskList tareas={tareas} />
+          </section>
+        </div>
       </main>
     </>
   )
