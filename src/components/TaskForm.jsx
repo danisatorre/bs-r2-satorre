@@ -1,9 +1,22 @@
 import { useState } from 'react'
 
 const VACIO = { titulo: '', prioridad: 'media', fecha: '' }
+const MINIMO_TITULO = 3
+
+// Gestionar los mensajes de error
+function validarTitulo(titulo) {
+  const limpio = titulo.trim()
+  if (limpio === '') return 'El título es obligatorio.'
+  if (limpio.length < MINIMO_TITULO) return `Escribe al menos ${MINIMO_TITULO} caracteres.`
+  return ''
+}
 
 export default function TaskForm({ onGuardar }) {
   const [datos, setDatos] = useState(VACIO)
+  const [enviado, setEnviado] = useState(false)
+
+  const error = validarTitulo(datos.titulo)
+  const mostrarError = enviado && error !== ''
 
   function cambiarCampo(evento) {
     const { name, value } = evento.target
@@ -12,12 +25,15 @@ export default function TaskForm({ onGuardar }) {
 
   function enviar(evento) {
     evento.preventDefault()
+    setEnviado(true)
+    if (error) return
     onGuardar({ ...datos, titulo: datos.titulo.trim() })
     setDatos(VACIO)
+    setEnviado(false)
   }
 
   return (
-    <form className="card card-body shadow-sm" onSubmit={enviar}>
+    <form className="card card-body shadow-sm" onSubmit={enviar} noValidate>
       <h2 className="h5">Nueva tarea</h2>
 
       <div className="mb-3">
@@ -26,10 +42,13 @@ export default function TaskForm({ onGuardar }) {
           type="text"
           id="titulo"
           name="titulo"
-          className="form-control"
+          className={`form-control ${mostrarError ? 'is-invalid' : ''}`}
+          aria-describedby="error-titulo"
+          aria-invalid={mostrarError}
           value={datos.titulo}
           onChange={cambiarCampo}
         />
+        <div id="error-titulo" className="invalid-feedback">{error}</div>
       </div>
 
       <div className="mb-3">
