@@ -1,3 +1,7 @@
 body {
   background-color: var(--bs-tertiary-bg);
 }
+
+.titulo-tarea {
+  overflow-wrap: anywhere;
+}
