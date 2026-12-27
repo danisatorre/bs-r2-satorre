@@ -16,11 +16,20 @@ export default function App() {
     setTareas([...tareas, nueva])
   }
 
+  function alternarCompletada(id) {
+    setTareas(tareas.map((t) => (t.id === id ? { ...t, completada: !t.completada } : t)))
+  }
+
+  const pendientes = tareas.filter((t) => !t.completada).length
+
   return (
     <>
       <header className="bg-primary text-white py-4 mb-4">
-        <div className="container">
+        <div className="container d-flex flex-wrap justify-content-between align-items-center gap-2">
           <h1 className="h3 mb-0">Gestor de tareas</h1>
+          <span className="badge text-bg-light fs-6" aria-live="polite">
+            {pendientes === 1 ? '1 pendiente' : `${pendientes} pendientes`}
+          </span>
         </div>
       </header>
 
@@ -30,7 +39,7 @@ export default function App() {
             <TaskForm onGuardar={anadirTarea} />
           </section>
           <section className="col-12 col-lg-8">
-            <TaskList tareas={tareas} />
+            <TaskList tareas={tareas} onAlternar={alternarCompletada} />
           </section>
         </div>
       </main>
