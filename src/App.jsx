@@ -5,10 +5,12 @@ import ConfirmModal from './components/ConfirmModal.jsx'
 import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
 import { cargarTareas, guardarTareas } from './utils/almacen.js'
+import { ordenarTareas } from './utils/ordenar.js'
 
 export default function App() {
   const [tareas, setTareas] = useState(() => cargarTareas())
   const [filtro, setFiltro] = useState('todas')
+  const [orden, setOrden] = useState('creacion')
   const [tareaABorrar, setTareaABorrar] = useState(null)
 
   useEffect(() => {
@@ -35,6 +37,7 @@ export default function App() {
     if (filtro === 'completadas') return t.completada
     return true
   })
+  const tareasVisibles = ordenarTareas(tareasFiltradas, orden)
 
   return (
     <>
@@ -53,9 +56,14 @@ export default function App() {
             <TaskForm onGuardar={anadirTarea} />
           </section>
           <section className="col-12 col-lg-8">
-            <Filters filtro={filtro} onCambiarFiltro={setFiltro} />
+            <Filters
+              filtro={filtro}
+              onCambiarFiltro={setFiltro}
+              orden={orden}
+              onCambiarOrden={setOrden}
+            />
             <TaskList
-              tareas={tareasFiltradas}
+              tareas={tareasVisibles}
               onAlternar={alternarCompletada}
               onBorrar={setTareaABorrar}
             />
