@@ -11,8 +11,10 @@ function validarTitulo(titulo) {
   return ''
 }
 
-export default function TaskForm({ onGuardar }) {
-  const [datos, setDatos] = useState(VACIO)
+export default function TaskForm({ tarea, onGuardar, onCancelar }) {
+  const [datos, setDatos] = useState(
+    tarea ? { titulo: tarea.titulo, prioridad: tarea.prioridad, fecha: tarea.fecha } : VACIO,
+  )
   const [enviado, setEnviado] = useState(false)
 
   const error = validarTitulo(datos.titulo)
@@ -34,7 +36,7 @@ export default function TaskForm({ onGuardar }) {
 
   return (
     <form className="card card-body shadow-sm" onSubmit={enviar} noValidate>
-      <h2 className="h5">Nueva tarea</h2>
+      <h2 className="h5">{tarea ? 'Editar tarea' : 'Nueva tarea'}</h2>
 
       <div className="mb-3">
         <label htmlFor="titulo" className="form-label">Título</label>
@@ -78,7 +80,14 @@ export default function TaskForm({ onGuardar }) {
         />
       </div>
 
-      <button type="submit" className="btn btn-primary">Añadir tarea</button>
+      <button type="submit" className="btn btn-primary">
+        {tarea ? 'Guardar cambios' : 'Añadir tarea'}
+      </button>
+      {tarea && (
+        <button type="button" className="btn btn-link mt-2" onClick={onCancelar}>
+          Cancelar edición
+        </button>
+      )}
     </form>
   )
 }

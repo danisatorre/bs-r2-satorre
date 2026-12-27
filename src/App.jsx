@@ -12,6 +12,7 @@ export default function App() {
   const [filtro, setFiltro] = useState('todas')
   const [orden, setOrden] = useState('creacion')
   const [tareaABorrar, setTareaABorrar] = useState(null)
+  const [tareaEditando, setTareaEditando] = useState(null)
 
   useEffect(() => {
     guardarTareas(tareas)
@@ -22,12 +23,18 @@ export default function App() {
     setTareas([...tareas, nueva])
   }
 
+  function guardarEdicion(datos) {
+    setTareas(tareas.map((t) => (t.id === tareaEditando.id ? { ...t, ...datos } : t)))
+    setTareaEditando(null)
+  }
+
   function alternarCompletada(id) {
     setTareas(tareas.map((t) => (t.id === id ? { ...t, completada: !t.completada } : t)))
   }
 
   function confirmarBorrado() {
     setTareas(tareas.filter((t) => t.id !== tareaABorrar.id))
+    if (tareaEditando?.id === tareaABorrar.id) setTareaEditando(null)
     setTareaABorrar(null)
   }
 
@@ -53,7 +60,13 @@ export default function App() {
       <main className="container pb-5">
         <div className="row g-4">
           <section className="col-12 col-lg-4">
-            <TaskForm onGuardar={anadirTarea} />
+            {/* Al cambiar la key, React crea el formulario de nuevo con los datos de esa tarea */}
+            <TaskForm
+              key={tareaEditando?.id ?? 'nueva'}
+              tarea={tareaEditando}
+              onGuardar={tareaEditando ? guardarEdicion : anadirTarea}
+              onCancelar={() => setTareaEditando(null)}
+            />
           </section>
           <section className="col-12 col-lg-8">
             <Filters
@@ -66,6 +79,7 @@ export default function App() {
               tareas={tareasVisibles}
               onAlternar={alternarCompletada}
               onBorrar={setTareaABorrar}
+              onEditar={setTareaEditando}
             />
           </section>
         </div>

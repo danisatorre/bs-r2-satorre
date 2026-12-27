@@ -6,7 +6,7 @@ const COLORES = {
   alta: 'text-bg-danger',
 }
 
-export default function TaskItem({ tarea, onAlternar, onBorrar }) {
+export default function TaskItem({ tarea, onAlternar, onBorrar, onEditar }) {
   const idCheck = `tarea-${tarea.id}`
   const claseTitulo = tarea.completada
     ? 'text-decoration-line-through text-body-secondary'
@@ -31,6 +31,14 @@ export default function TaskItem({ tarea, onAlternar, onBorrar }) {
       </div>
       <span className={`badge ${COLORES[tarea.prioridad]}`}>{tarea.prioridad}</span>
       <div className="d-flex gap-2 ms-auto">
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-primary"
+          onClick={() => onEditar(tarea)}
+          aria-label={`Editar ${tarea.titulo}`}
+        >
+          Editar
+        </button>
         <button
           type="button"
           className="btn btn-sm btn-outline-danger"
