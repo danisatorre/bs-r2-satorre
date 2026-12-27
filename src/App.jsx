@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Filters from './components/Filters.jsx'
 import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
 
@@ -10,6 +11,7 @@ const TAREAS_EJEMPLO = [
 
 export default function App() {
   const [tareas, setTareas] = useState(TAREAS_EJEMPLO)
+  const [filtro, setFiltro] = useState('todas')
 
   function anadirTarea(datos) {
     const nueva = { ...datos, id: crypto.randomUUID(), completada: false }
@@ -21,6 +23,11 @@ export default function App() {
   }
 
   const pendientes = tareas.filter((t) => !t.completada).length
+  const tareasFiltradas = tareas.filter((t) => {
+    if (filtro === 'pendientes') return !t.completada
+    if (filtro === 'completadas') return t.completada
+    return true
+  })
 
   return (
     <>
@@ -39,7 +46,8 @@ export default function App() {
             <TaskForm onGuardar={anadirTarea} />
           </section>
           <section className="col-12 col-lg-8">
-            <TaskList tareas={tareas} onAlternar={alternarCompletada} />
+            <Filters filtro={filtro} onCambiarFiltro={setFiltro} />
+            <TaskList tareas={tareasFiltradas} onAlternar={alternarCompletada} />
           </section>
         </div>
       </main>
