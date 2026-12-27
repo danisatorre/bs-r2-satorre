@@ -1,19 +1,19 @@
 import { useState } from 'react'
+import { useEffect } from 'react'
 import Filters from './components/Filters.jsx'
 import ConfirmModal from './components/ConfirmModal.jsx'
 import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
-
-const TAREAS_EJEMPLO = [
-  { id: '1', titulo: 'Preparar la memoria del ejercicio', prioridad: 'alta', fecha: '2027-01-04', completada: false },
-  { id: '2', titulo: 'Repasar los hooks de React', prioridad: 'media', fecha: '2027-01-02', completada: false },
-  { id: '3', titulo: 'Ordenar los apuntes', prioridad: 'baja', fecha: '', completada: true },
-]
+import { cargarTareas, guardarTareas } from './utils/almacen.js'
 
 export default function App() {
-  const [tareas, setTareas] = useState(TAREAS_EJEMPLO)
+  const [tareas, setTareas] = useState(() => cargarTareas())
   const [filtro, setFiltro] = useState('todas')
   const [tareaABorrar, setTareaABorrar] = useState(null)
+
+  useEffect(() => {
+    guardarTareas(tareas)
+  }, [tareas])
 
   function anadirTarea(datos) {
     const nueva = { ...datos, id: crypto.randomUUID(), completada: false }
