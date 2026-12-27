@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Filters from './components/Filters.jsx'
+import ConfirmModal from './components/ConfirmModal.jsx'
 import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
 
@@ -12,6 +13,7 @@ const TAREAS_EJEMPLO = [
 export default function App() {
   const [tareas, setTareas] = useState(TAREAS_EJEMPLO)
   const [filtro, setFiltro] = useState('todas')
+  const [tareaABorrar, setTareaABorrar] = useState(null)
 
   function anadirTarea(datos) {
     const nueva = { ...datos, id: crypto.randomUUID(), completada: false }
@@ -20,6 +22,11 @@ export default function App() {
 
   function alternarCompletada(id) {
     setTareas(tareas.map((t) => (t.id === id ? { ...t, completada: !t.completada } : t)))
+  }
+
+  function confirmarBorrado() {
+    setTareas(tareas.filter((t) => t.id !== tareaABorrar.id))
+    setTareaABorrar(null)
   }
 
   const pendientes = tareas.filter((t) => !t.completada).length
@@ -47,10 +54,23 @@ export default function App() {
           </section>
           <section className="col-12 col-lg-8">
             <Filters filtro={filtro} onCambiarFiltro={setFiltro} />
-            <TaskList tareas={tareasFiltradas} onAlternar={alternarCompletada} />
+            <TaskList
+              tareas={tareasFiltradas}
+              onAlternar={alternarCompletada}
+              onBorrar={setTareaABorrar}
+            />
           </section>
         </div>
       </main>
+
+      {tareaABorrar && (
+        <ConfirmModal
+          titulo="Eliminar tarea"
+          mensaje={`¿Seguro que quieres eliminar «${tareaABorrar.titulo}»?`}
+          onConfirmar={confirmarBorrado}
+          onCancelar={() => setTareaABorrar(null)}
+        />
+      )}
     </>
   )
 }
